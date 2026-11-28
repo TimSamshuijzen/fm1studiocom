@@ -840,6 +840,7 @@
   .install-panel.busy { --accent: #e8301e; animation: border-pulse 0.6s ease-in-out infinite alternate; }
   @media (prefers-reduced-motion: reduce) { .install-panel.busy { animation: none; border-color: var(--accent); } }
   .install-panel p, .install-panel ul, .install-panel ol, .install-panel dl { margin: 0; }
+  #install-write > p:not(.install-keys) { font-size: 12px; }  /* what to do during the install, as the lists of READ and CONNECT */
   .install a { color: var(--vlink); text-underline-offset: 2px; }
   .install code { padding: 0 4px; border-radius: 3px; background: #2e2b27; color: var(--silk); font: 12px var(--font-mono); }
   .install-legend {
