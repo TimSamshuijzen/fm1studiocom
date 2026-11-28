@@ -898,7 +898,7 @@
   .install-screen #install-away { margin-top: 6px; }
   .install-screen #install-package { height: 2.9em; overflow-y: auto; }
 
-  /* READ: a label of caution (black on yellow, with stripes), a list, and the boxes to tick, at the bottom */
+  /* READ: a label of caution (black on yellow, with stripes), a list, and the boxes to tick below it */
   .install-caution {
     padding: 7px 10px 7px 34px; border-radius: 4px; color: #1d1600; font-weight: 700; font-size: 12.5px; line-height: 1.4;
     background: repeating-linear-gradient(-45deg, #1d1600 0 4px, #0000 4px 8px) 9px 7px / 15px calc(100% - 14px) no-repeat, var(--stripe-1);
@@ -919,7 +919,7 @@
     font: 700 10px/1 var(--font-panel); color: var(--vink);
   }
   #install-read .install-list { min-height: 0; overflow-y: auto; }  /* with a font that takes more room: the boxes stay */
-  .install-checks { display: grid; gap: 10px; margin-top: auto; margin-bottom: 6px; }  /* the last box at the middle of CONNECT */
+  .install-checks { display: grid; gap: 10px; margin-top: 8px; }
   .install-check { display: flex; align-items: baseline; gap: 9px; font-weight: 700; cursor: pointer; }
   .install-check input { flex: none; width: 16px; height: 16px; margin: 0; translate: 0 3px; accent-color: var(--stripe-2); cursor: inherit; }
   .install-check:has(input:disabled) { color: var(--vink-dim); cursor: default; }
