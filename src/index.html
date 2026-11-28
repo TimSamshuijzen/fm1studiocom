@@ -255,7 +255,7 @@
   /* ---- Project ---- */
 
   .project { display: grid; }
-  .project-controls { display: grid; align-content: space-between; }  /* NAME, and the gallery at the bottom */
+  .project-controls { display: grid; align-content: space-between; }  /* the name, and the gallery at the bottom */
   #project-name { width: calc(15ch + 14px); }  /* NAME_MAX characters, and the cursor */
   .buttons { display: flex; gap: 7px; }
   /* DOWNLOAD of PROJECT, CODE and LOG: a download, with the symbol of DOWNLOAD (an arrow down to a line) before its name */
@@ -296,10 +296,6 @@
   .card.busy button.push { animation: vibrance 0.5s ease-in-out infinite alternate; }  /* the code is downloading */
   @keyframes vibrance { from { filter: saturate(0.3) brightness(0.7); } to { filter: saturate(1.4) brightness(1.15); } }
   .card button.push:active { box-shadow: 0 0 0 1px #000, 0 1px 0 #000, inset 0 1px 0 #ffffff59; }
-  .field {  /* a label, then its control. All labels have the same width, so that the controls line up. */
-    display: grid; grid-template-columns: 46px minmax(0, 1fr); align-items: center; gap: 8px;
-    font-family: var(--font-panel); font-size: 9px; font-weight: 700; letter-spacing: 0.14em; color: var(--silk-dim);
-  }
   /* ---- Files: the files of the project as a list, one below the other. A folder opens and closes with a
      click. + FILE and DELETE are on the border. ---- */
 
@@ -1080,7 +1076,7 @@
             <button class="push down" id="project-download" title="Download the project as a zip file"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2h8L6 7z"/><rect x="1" y="9" width="10" height="1.8"/></svg>DOWNLOAD</button>
           </div>
           <div class="project-controls">
-            <label class="field">NAME <input class="oled-input" id="project-name" title="The name of the project: letters, digits, space, + and -, 14 at most." spellcheck="false" autocomplete="off"></label>
+            <input class="oled-input" id="project-name" aria-label="Name of the project" title="The name of the project: letters, digits, space, + and -, 14 at most." spellcheck="false" autocomplete="off">
             <!-- The page script adds a card for each project of DEMO_PROJECTS and GITHUB_PROJECTS. -->
             <div class="gallery" id="gallery" role="group" aria-label="Gallery"></div>
           </div>
@@ -11070,7 +11066,7 @@ const canReplace = async () => !changed || await askUser({
 
 // The name of a project is also the name of a real FM-1 that runs it: over USB, and on its crash and safe-mode
 // screens. The fonts there have capitals, digits, space, + and -, and the name has 14 characters at most
-// (build() of firmware-worker.js, as firmware/make_app.py). So the NAME field takes letters, digits, space, +
+// (build() of firmware-worker.js, as firmware/make_app.py). So the name field takes letters, digits, space, +
 // and -: the FM-1 shows the letters as capitals.
 const NAME_MAX = 14;
 const NAME_OTHER = /[^A-Za-z0-9 +-]/g;  // the characters that a name cannot have
@@ -11079,11 +11075,11 @@ const NAME_OTHER = /[^A-Za-z0-9 +-]/g;  // the characters that a name cannot hav
 // firmware-worker.js makes the name on the FM-1, but with the small letters.
 const nameOf = (text) => text.replace(NAME_OTHER, ' ').replace(/ +/g, ' ').trim().slice(0, NAME_MAX).trim();
 
-// The name of the files of the project (DOWNLOAD of PROJECT) and of its package (DOWNLOAD of FIRMWARE, INSTALL). A name without a letter or a
-// digit gives "project".
+// The name of the files of the project (DOWNLOAD of PROJECT) and of its package (DOWNLOAD of FIRMWARE, INSTALL).
+// A name without a letter or a digit gives "project".
 const fileName = () => (/[A-Za-z0-9]/.test(project.name) ? project.name : 'project');
 
-// Removes the characters that a name cannot have from the NAME field, also from pasted text, and keeps the name to
+// Removes the characters that a name cannot have from the name field, also from pasted text, and keeps the name to
 // NAME_MAX characters: of the text that came in (before the cursor), the end that does not fit is cut. The cursor
 // stays after that text. Not during the input of an input method (IME): its text is complete at compositionend.
 // (The field has no maxlength: the browser would cut a paste before the other characters are removed.)

@@ -55,7 +55,7 @@ The idea for NIGHT DRIVE, as you type it in the VIBE dialog (it fits the display
 
 **NIGHT DRIVE is made:** `night-drive/` has the prompt that COPY gives, the first answer of an AI (Claude, in
 a chat with only that prompt) and its `main.c`, used without a change. It compiles, makes its package and
-plays in the simulator (`night-drive/README.md`). **Before the FM-1 videos:** install it on the FM-1 (NAME:
+plays in the simulator (`night-drive/README.md`). **Before the FM-1 videos:** install it on the FM-1 (name:
 NIGHT DRIVE) and play it. If the road moves too slowly on the real FM-1, ask the AI to move only the lines of
 the road, and record the screen takes again with the new `main.c`: the simulator and the FM-1 must show the
 same program.
@@ -83,7 +83,7 @@ view is the same before and after it.
 | 13 | 0:56 | `ai`, 12 beats | The AI writes the answer: some words, then main.c (10x) | The full screen | The AI writes the code; **×10** (at the top) | Music: the filter closes |
 | 14 | 1:02 | `ai-copy`, 6 beats | The end of the answer, COPY | The full screen | Copy the answer (at the top) | Music |
 | 15 | 1:05 | `paste`, 8 beats | Back in FM-1 Studio: Ctrl+V (the keys show), the compile, it runs | A new slow push in starts at the full screen | Paste it: it compiles and runs | The music fades away: the simulator |
-| 16 | 1:10 | `play`, 18 beats | After NAME: NIGHT DRIVE and COMPILE: the cursor goes to PLAY, a click, the beat. Then chords: the arpeggio | The push in ends: 1.11 times | Play it in the FM-1 simulator | The simulator |
+| 16 | 1:10 | `play`, 18 beats | After the name NIGHT DRIVE and COMPILE: the cursor goes to PLAY, a click, the beat. Then chords: the arpeggio | The push in ends: 1.11 times | Play it in the FM-1 simulator | The simulator |
 | 17 | 1:20 | `edit`, 8 beats | In the editor, 50 becomes 62 (the radius of the sun), Ctrl+Enter (the keys show) | Still | Want a bigger sun? Change the code | Music, low, the filter closed |
 | 18 | 1:24 | `edit-play`, 8 beats | The bigger sun, two chords. At the end, a click on INSTALL: the dialog opens | Still | …and play it again | The simulator |
 | 19 | 1:28 | `install-steps`, 20 beats | The steps of the INSTALL dialog, near the real speed (1.2x): the package is there, the box, NEXT, CONNECT, the FM-1 is found, NEXT, a click on INSTALL NOW. PiP: F2, the FM-1 with the program that it had | Still | Install it over USB; **×1.2** (at the top right) | Music: the filter opens |
@@ -144,7 +144,7 @@ The take, in its sequence (the names are its marks, which `timeline.json` uses):
 4. **The AI chat**, in front of the page as another tab (`chat`): Ctrl+V of the prompt (`prompt`), SEND (`send`),
    the AI "thinks" for 2.5 seconds, the answer comes (`answer`, at a fixed time after `chat`; `answered`), COPY
    (`copy_answer`), and back to FM-1 Studio (`back`).
-5. **Paste.** Ctrl+V on the page (`paste`): the project "no name" compiles and runs (`running`). NAME: NIGHT DRIVE
+5. **Paste.** Ctrl+V on the page (`paste`): the project "no name" compiles and runs (`running`). The name NIGHT DRIVE
    (`named`), COMPILE (`compiled`). A click on PLAY (`beat`), four chords, KNOB 2 (`knobs`), PLAY.
 6. **A change.** In the editor, `#define SUN_R 50` becomes 62 (`edit`, `edited`), Ctrl+Enter (`enter`), it runs
    (`changed`), two chords.

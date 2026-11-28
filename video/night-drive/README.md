@@ -18,7 +18,7 @@ A new round with the AI gives `answer-2.md` and a new `main.c`.
 
 ## Use
 
-Paste `main.c` on FM-1 Studio (Ctrl+V outside the editor), or load it as a project. Set NAME to NIGHT DRIVE
+Paste `main.c` on FM-1 Studio (Ctrl+V outside the editor), or load it as a project. Set the name of the project to NIGHT DRIVE
 (the name on the FM-1's start screen) before DOWNLOAD or INSTALL. `answer-1.md` tells how to play it: hold
 notes, PLAY for the beat, KNOB 1 to 4 for tempo, filter, echo and drive.
 

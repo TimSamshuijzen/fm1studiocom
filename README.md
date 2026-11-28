@@ -73,10 +73,10 @@ and runs it. Browsers block sound until a click or a key press, so click the pag
 
 A project is a name and a set of text files. DOWNLOAD of the PROJECT panel downloads it as a zip file and
 LOAD reads one back.
-The name (NAME) has letters, digits, space, `+` and `-`, 14 characters at most: on a real FM-1 it is the
-name of the FM-1 over USB, and its crash and safe-mode screens show it in capitals. It also gives the names
-of the zip file and of the package. A loaded zip
-file gives its name, with a space for each other character.
+The name (the field of the PROJECT panel) has letters, digits, space, `+` and `-`, 14 characters at most:
+on a real FM-1 it is the name of the FM-1 over USB, and its crash and safe-mode screens show it in capitals.
+It also gives the names of the zip file and of the package. A loaded zip file gives its name, with a space
+for each other character.
 For a firmware of the gallery, that DOWNLOAD first opens a dialog: CONFIRM that the firmware is the work
 of its authors and that you keep to its licence, and the zip file downloads; CANCEL downloads nothing.
 DOWNLOAD and INSTALL of the FIRMWARE panel ask the same.
@@ -175,7 +175,7 @@ the simulator, and read "On a real FM-1" before you install it.
 ### On a real FM-1
 
 The DOWNLOAD button makes a `.fwsc` package of the project with the firmware compiler, and downloads it.
-It uses the compiler that the page loaded for COMPILE: a package takes some seconds. The NAME of the
+It uses the compiler that the page loaded for COMPILE: a package takes some seconds. The name of the
 project gives the name of the FM-1 over USB, and of the package (a name without a letter or a digit
 gives "project"). An adapter makes the functions of `fm1.h` from
 [fm1-base](https://github.com/charlesvestal/fm1-base) and felucca-bsp. The program must be C, with `float`
