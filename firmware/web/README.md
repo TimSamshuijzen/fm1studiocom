@@ -150,9 +150,20 @@ bash firmware/web/reference_device.sh ~/jiant
 
 git clone --branch v1.3 https://github.com/charlesvestal/fm1-x0x ~/x0x
 bash firmware/web/reference_device.sh ~/x0x --release 1.3
+
+git clone --branch v1.3.2 https://github.com/charlesvestal/fm1-amb ~/fm1-amb
+bash firmware/web/reference_device.sh ~/fm1-amb --release 1.3.2
 ```
 
 The arguments after the checkout go to its `build.py`.
+
+For AMB-1: it is an app of fm1-base (`app/fm1.toml`, and fm1-base as the submodule `base/`), with no
+`tools/build.py` of its own. The script then puts the fm1-base of `src/fwsc` (the checkout of
+`~/.cache/fm1studio/fm1-base` that `firmware/build.sh` made, with its felucca-bsp) in place of `base/` in its
+copy, as the browser builds AMB-1 on that platform, and runs `base/tools/build.py app`. Clone it without its
+submodule: the script does not use it. The build makes the headers of `app/build/gen` with fm1-base's
+generators (Pillow with Raqm); the browser build has them from `src/extras/amb-1.js`, and the two must be the
+same.
 
 For FM-106: `FELUCCA_BLE=0` is the build without Bluetooth, the one that the browser build does. Without
 `splash.png`, its `build.py` uses the `firmware/src/splash_data.h` of the repository, as the browser
@@ -210,7 +221,9 @@ file. For SKIFF v2.5.1 (release build) with the gallery's change, unchanged and 
 `firmware/src/menu_items.c`, the same holds, and for JIANT v0.9.18 (commit `d247fd9c`) with the gallery's
 changes too. For X0X v1.3 (release build), unchanged and with a changed page name in
 `firmware/src/app/ui.c`, the hashes are the same, and the five headers that its generators made are the same
-as those of the extras file.
+as those of the extras file. For AMB-1 v1.3.2 (release build) on the fm1-base of `src/fwsc`, unchanged and with
+a changed page name in `app/ui.c`, the hashes are the same, and the two headers that the generators made are
+the same as those of the extras file.
 
 ## Design choices
 
@@ -236,7 +249,8 @@ as those of the extras file.
   Python. The browser build that uses `src/fwsc` (`firmware-worker.js` in `src/index.html`) does them in
   JavaScript. A change in one must be made in the other, or the hashes are not the same. The same holds
   for the `build.py`, `fm1pkg_make.py`, `lz4blk.py` and `size_fns.py` of the firmwares with their own
-  build, and the `"dinghy"`, `"felucca"` and `"x0x"` builds of the worker.
+  build, and the `"dinghy"`, `"felucca"` and `"x0x"` builds of the worker; and for `build_app` of fm1-base's
+  `build.py` with the settings of an app's `fm1.toml`, and the `"fm1-base"` build of the worker.
 
 ## Licences
 

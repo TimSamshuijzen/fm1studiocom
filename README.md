@@ -332,7 +332,8 @@ Keep M-VAVE's `FM-1.fwsc` on your computer before you install anything.
 The firmware compiler can build the firmwares of the gallery whose `fm1project.json` has a `device` part
 (the column "Real FM-1" of the gallery's table in ABOUT). That part tells the firmware worker to do the
 steps of the firmware's own `tools/build.py`, with the files of the project: changes that you make in its
-files go into the package. The package has the firmware's own update loader and identity:
+files go into the package. The package has the firmware's own update loader and identity (AMB-1: those of
+fm1-base, as an `fm1.h` program has them):
 
 | Firmware | Build (`device`) | Package | Identity | Same bytes | On a real FM-1 |
 | --- | --- | --- | --- | --- | --- |
@@ -346,6 +347,7 @@ files go into the package. The package has the firmware's own update loader and 
 | SKIFF v2.5.1 | `"felucca"`, as its release build (`--release 2.5.1`), with a change for the firmware compiler | `skiff-2.5.1.fwsc` | `FM-1_725`, as its release | Yes | Tested |
 | JIANT v0.9.18 | `"felucca"`, with its hot RAM code and layout, with changes for the firmware compiler and the newer flash chip | `jiant-0.9.18.fwsc` | `FM-1_900`, as its releases | Yes | Tested |
 | X0X v1.3 | `"x0x"`, as its release build (`--release 1.3`) | `x0x-1.3.fwsc` | `FM-1_9010300`, as its release | Yes | Tested |
+| AMB-1 v1.3.2 | `"fm1-base"`, on the fm1-base of the page, as its release build (`--release 1.3.2`) | `amb-1.3.2.fwsc` | `FM-1_7010302`, as its release | Yes | Not tried |
 
 These are not the released packages: the authors build with JieLi's compiler, FM-1 Studio with the
 firmware compiler. "Same bytes": unchanged and with a change, the page's package is the same bytes as the
@@ -458,12 +460,30 @@ subfolders of `firmware/src` either. The page builds it as its release (`--relea
 With the firmware compiler, its own `build.py` links and passes all its checks, with 124 bytes of the
 96 KiB of RAM free (its build keeps none free) and 8.7 KB of the pool.
 
+**AMB-1: an app of fm1-base, on the platform of the page.** AMB-1 is no firmware with its own platform: it is
+an app of fm1-base, as an `fm1.h` program is (its folder `app/`, with `app.h`, `app.c` and `fm1.toml`), and
+fm1-base is a submodule of its repository (`base/`). AMB-1 1.3.2 has fm1-base `3ae2a65` (with felucca-bsp
+`f878800`); the page builds it on its own fm1-base, `c8e0599` (with felucca-bsp `18eadad`), the platform of
+the `fm1.h` packages, which has 21 more commits: among them a steadier USB audio input, and the boot code in
+the head of the package as an FM-1's flash holds it. So the package is not the one that AMB-1's own build
+makes; it is the one that fm1-base's `tools/build.py app --release 1.3.2` makes with AMB-1's `app/` on that
+platform. The firmware worker's `"fm1-base"` build does the steps of `build_app` with the settings of
+AMB-1's `fm1.toml`, and the update loader of the page; `device` names only the folder of the app and the
+release. The simulator runs fm1-base's own browser emulator (`web/emu/emu_web.c`) at the same commit; the
+gallery loads that fm1-base into `base/` of the project, for the simulator only: a change there does not go
+into the package. The `patches` of the entry make fm1-base's host simulator light PLAY green, as
+`plat_leds()` does on the FM-1 (it lit PLAY's red LED). AMB-1 takes both flash chips (fm1-base's
+`device/fm1_flash_ok.h`). Its flash objects are at 0xFC000 and 0xDC000, beside the store of `fm1.h`, which
+it does not touch.
+
 At `-O2`, the firmware compiler makes a division by a constant with a 64-bit multiply (see "Limits" in
 [src/fwsc/README.md](src/fwsc/README.md)). fm1-base's check for such a multiply beside a load
 (`mul64_near_loads` of its `tools/build.py`) finds one in X0X's package, in `master_format`, which writes
 the value of a knob of the master as text for the screen. In the packages of Felucca, FMINI-1, SLOOP,
 SKIFF and JIANT, which were tested on the FM-1, it finds them in 13 to 19 functions, most of them in the
-sound code.
+sound code. In AMB-1's package, whose sound engine (`dsp/amb.c`) is compiled at `-O2` as its `fm1.toml`
+asks, it finds them in 7 functions: `en_render`, `pad_retarget`, `bell_voice`, `chord_change`, `apply`,
+`pool_set` and `en_chord_name`.
 
 Each link of these builds has the compiler's helper routines (`libclang_rt.builtins.a`) at its end, as
 `opentc.py` gives them to `build.py`: the firmware compiler calls `__udivdi3` for a 64-bit division
@@ -518,21 +538,23 @@ The examples are those of Felucca.
 `device` is the build of such a firmware for a real FM-1. With it, the firmware compiler (DOWNLOAD and
 INSTALL) makes the package of the project with the steps of the firmware's own `tools/build.py`, from the
 files of the project, with your changes. Without it, DOWNLOAD and INSTALL are off for a project with `web`.
-Three builds are known now: `"dinghy"`, the build of AURORA, CS-1, FM-106 and GR!MM, `"felucca"`, the
-build of Felucca, FMINI-1, SLOOP, SKIFF and JIANT, and `"x0x"`, the build of X0X. More options turn on the
-steps that only some of these builds have:
+Four builds are known now: `"dinghy"`, the build of AURORA, CS-1, FM-106 and GR!MM, `"felucca"`, the
+build of Felucca, FMINI-1, SLOOP, SKIFF and JIANT, `"x0x"`, the build of X0X, and `"fm1-base"`, the build
+of an app of fm1-base, AMB-1. More options turn on the steps that only some of these builds have:
 
 | Key | Build | Example | What |
 | --- | --- | --- | --- |
-| `build` | all | `"dinghy"` | The steps of which build: `"dinghy"`, `"felucca"` or `"x0x"` |
-| `name` | all | `"aurora"` | The name of the package: `aurora.fwsc` |
-| `product` | all | `"FM-1_4747"` | The identity of the package |
-| `sources` | all | `["firmware/src/aurora.c"]` | The C files of the firmware |
-| `define` | all | `["APP_VER=\"0.9.1\""]` | More `#define`s for those files |
-| `flags` | all | `["-mcpu=r3"]` | More options for each C file |
-| `loaderFlags` | all | `["-Oz"]` | More options for the C file of the update loader, after those |
-| `loaderMax` | all | `7936` | The most bytes that the update loader (`ota.bin`) can have |
-| `ramFree` | all | `4096` | Bytes of RAM that must stay free. Default: 4096 for `"felucca"`, 0 for the others |
+| `build` | all | `"dinghy"` | The steps of which build: `"dinghy"`, `"felucca"`, `"x0x"` or `"fm1-base"` |
+| `name` | dinghy, felucca, x0x | `"aurora"` | The name of the package: `aurora.fwsc` |
+| `product` | dinghy, felucca, x0x | `"FM-1_4747"` | The identity of the package |
+| `sources` | dinghy, felucca, x0x | `["firmware/src/aurora.c"]` | The C files of the firmware |
+| `define` | dinghy, felucca, x0x | `["APP_VER=\"0.9.1\""]` | More `#define`s for those files |
+| `flags` | dinghy, felucca, x0x | `["-mcpu=r3"]` | More options for each C file |
+| `loaderFlags` | dinghy, felucca, x0x | `["-Oz"]` | More options for the C file of the update loader, after those |
+| `loaderMax` | dinghy, felucca, x0x | `7936` | The most bytes that the update loader (`ota.bin`) can have |
+| `ramFree` | dinghy, felucca, x0x | `4096` | Bytes of RAM that must stay free. Default: 4096 for `"felucca"`, 0 for the others |
+| `app` | fm1-base | `"app"` | The folder of the app, with `app.h`, `app.c` and `fm1.toml`. Default: `app` |
+| `release` | fm1-base | `"1.3.2"` | A release build (`tools/build.py --release`): the identity (`id_prefix` and the version: `FM-1_7010302`), the version string, and the name of the package (`amb-1.3.2.fwsc`). Without it: `id_prefix` and `00`, and `NAME.fwsc` |
 | `dualCore` | dinghy | `0` | One core. Default 1: two |
 | `stub` | dinghy | `true` | A boot stub in front of the app |
 | `hal` | felucca, x0x | `["firmware/hal", "firmware/bsp/chip"]` | The folders of the hardware layer, in the sequence of the build. Default: `firmware/hal` |
@@ -557,6 +579,12 @@ Beside the `sources` of `device`, each build takes these files of the project:
   headers in `build/gen` in place of `firmware/gen`. With `hal`, it takes the assembly files from the
   first folder of `hal` that has them.
 - `"x0x"`: the files of `"felucca"`, and the files of `o2`.
+- `"fm1-base"`: the files of the app (the folder of `app`), with its `fm1.toml`, and the two headers that
+  fm1-base's build generates, in `build/gen` of the app: `felucca_font.h` and `ann_words.h`. The platform
+  (fm1-base, felucca-bsp and the update loader) is that of the page, as for an `fm1.h` program. The build
+  takes the keys of `fm1.toml` that `build_app` uses for such an app (`name`, `id_prefix`, the USB names,
+  `include`, `o2`, `ram_layout`, the USB audio, and more); for a key that needs another step of
+  `tools/build.py` (Bluetooth, the second core, resources, and others) it stops and names the key.
 
 All builds link the compiler's helper routines. The entries of `GITHUB_PROJECTS` in `src/index.html` show
 which firmware has which options, and "The gallery's firmware on a real FM-1" tells why.
@@ -579,24 +607,27 @@ page.
 | SKIFF | v2.5.1 | a six-track groovebox | [illuminus5/skiff](https://github.com/illuminus5/skiff) |
 | JIANT | v0.9.18 | a bio-synthetic groovebox | [juanjiant-bit/JIANT](https://github.com/juanjiant-bit/JIANT) |
 | X0X | v1.3 | a 909, an 808, two 303s and breaks | [charlesvestal/fm1-x0x](https://github.com/charlesvestal/fm1-x0x) |
+| AMB-1 | v1.3.2 | a generative ambient machine | [charlesvestal/fm1-amb](https://github.com/charlesvestal/fm1-amb) |
 
 A compile takes from a few seconds (CS-1) to more than a minute (SKIFF, JIANT) on a fast computer.
 
 These firmwares do not use `fm1.h`. Each one has a browser emulator with the `web_` interface of
 Felucca's emulator: the program has its own FM-1 inside, and the page gives it the keys and takes the
 sound, the screen and the LEDs. The `web` part of `fm1project.json` tells the page that a program has
-this interface, and how it numbers its buttons and encoders.
+this interface, and how it numbers its buttons and encoders. AMB-1 is an app of fm1-base: its emulator is
+fm1-base's own (`web/emu/emu_web.c`, fm1-base's host simulator with the app), which has most of that interface.
 
 Three things that such a repository does not have come from this one:
 
 - **`fm1project.json`**: the `manifest` of the entry in `GITHUB_PROJECTS`.
 - **Generated files**: the tables, fonts and pictures that the build of the firmware makes with its own
   tools. They are in `src/extras/<id>.js`. Each file tells at its top where its parts come from. For
-  SLOOP, GR!MM and X0X, the file also has the emulator source that FM-1 Studio compiles
-  (`fm1studio/sloop_web.c`, `fm1studio/grimm_web.c`, `fm1studio/x0x_studio.c`).
+  SLOOP, GR!MM, X0X and AMB-1, the file also has the emulator source that FM-1 Studio compiles
+  (`fm1studio/sloop_web.c`, `fm1studio/grimm_web.c`, `fm1studio/x0x_studio.c`, `fm1studio/amb_web.c`).
 - **Patches**: text changes in a loaded file, for firmware that cannot run here as it is (GR!MM), or not
   on the newer flash chip of the FM-1 (CS-1, GR!MM, JIANT), or not with the firmware compiler (SKIFF,
-  JIANT): see "The gallery's firmware on a real FM-1". Each change is marked with "FM-1 Studio" in a
+  JIANT), or that the simulator shows otherwise than an FM-1 (AMB-1: PLAY's colour in fm1-base's host
+  simulator): see "The gallery's firmware on a real FM-1". Each change is marked with "FM-1 Studio" in a
   comment.
 
 ## How it works
@@ -608,7 +639,7 @@ The application is one file, `src/index.html`, the compiler in `src/fwsc`, and t
 |---|---|
 | `fm1.h` | The API |
 | `fm1_runtime.c` | The simulator side of the API, linked into each program |
-| `web-libc/libc.c`, `web-libc/string.h` and five more headers | web-libc: the C library of a firmware of the gallery in the simulator, linked into each such program |
+| `web-libc/libc.c`, `web-libc/string.h` and seven more headers | web-libc: the C library of a firmware of the gallery in the simulator, linked into each such program |
 | `fm1project.json`, `main.c` | The demo project |
 | `prog-1/fm1project.json`, `prog-1/main.c` | The demo project of the PROG-1 card, by Hans Dam |
 | `space-1/fm1project.json`, `space-1/main.c` | The demo project of the SPACE-1 card |
@@ -680,7 +711,12 @@ code and data: so a program cannot put code or data in the parts of the memory t
 A project can add `"flags": ["-O2"]` to its `fm1project.json`: then build it with `reference.sh` too, and
 read the note.
 
-For a project with `device` in its `fm1project.json` (a firmware of the gallery), the worker does the
+For an app of fm1-base (`"build": "fm1-base"` in `device`: AMB-1), the worker does the steps above with the
+app of the project in place of the adapter: the settings of its `fm1.toml`, its own units at `-O2` (`o2`),
+`device/app.ld` or `app_packed.ld` (`ram_layout`), and the checks of `tools/build.py` that need no
+disassembly, with the register check over the C files of the app.
+
+For a project with another `device` in its `fm1project.json` (a firmware of the gallery), the worker does the
 steps of that firmware's own `tools/build.py` in place of the steps above: it compiles and links the update
 loader and packs it as LZ4 blocks, compiles the firmware's assembly files and C file, links them with the
 firmware's linker script, makes the image, and packs it as the firmware's `fm1pkg_make.py` does. For
@@ -745,7 +781,7 @@ also shows the LEDs in the glow (`web_dim_buttons`, `web_dim_keys`), those that 
 (`web_anim_levels`).
 
 The firmware gets web-libc as its C library: the `web-libc/` blocks of `src/index.html`. Its headers
-(`string.h`, `stdlib.h`, `stdio.h`, `math.h`, `time.h`, `unistd.h`, `sys/types.h`; clang has `stdint.h`,
+(`string.h`, `stdlib.h`, `stdio.h`, `math.h`, `time.h`, `unistd.h`, `sys/types.h`, `ctype.h`; clang has `stdint.h`,
 `stddef.h`, `stdarg.h` and `stdbool.h`) declare the names that the firmwares of the gallery use, and
 `libc.c` has the functions that they call in the browser. A new firmware can need more: the LOG then
 tells of a missing header, an undeclared function, or an undefined symbol at the link. Add the
@@ -762,7 +798,7 @@ of `src/index.html` whose id is the `id`, a slash and a file path, as `prog-1/ma
 - The simulator runs a program compiled at `-O2`; the firmware build, and the check for `double`, compile
   it at `-Os`.
 - web-libc, the C library of the gallery's firmwares in the simulator, has what they use: no files, no
-  clock (its time stays 0), no `printf`, and no heap (`malloc` gives `NULL`). A firmware that is added can
+  clock (its time stays 0), a `printf` that writes nothing, and no heap (`malloc` gives `NULL`). A firmware that is added can
   need more (see "Add a firmware to the gallery"). X0X shows its AUDIO LOAD as 0 % for that reason.
 - The simulator keeps the store while the page is open. A save takes no time there; on a real FM-1 it
   stops the sound for some tens of milliseconds (the erase of a flash sector).
@@ -791,8 +827,9 @@ of `src/index.html` whose id is the `id`, a slash and a file path, as `prog-1/ma
   output (a computer cannot play through the FM-1) and no Bluetooth.
 - Some firmwares of the gallery are not as their own builds make them: CS-1, GR!MM and JIANT have a change
   for the newer flash chip, SKIFF and JIANT a change for the firmware compiler, JIANT is v0.9.18 and not
-  its release V10.7.23, FM-106 has no Bluetooth and another boot stub, and the build of SLOOP does not
-  try again with the boot logo as text. "The gallery's firmware on a real FM-1" tells each.
+  its release V10.7.23, FM-106 has no Bluetooth and another boot stub, the build of SLOOP does not
+  try again with the boot logo as text, and AMB-1 is built on the fm1-base of the page, a newer one than
+  that of its release. "The gallery's firmware on a real FM-1" tells each.
 - For a changed firmware of the gallery, the firmware worker does not do the checks of its build that
   need a disassembly: run `firmware/web/reference_device.sh` for those.
 - The installer needs Chrome or Edge on a computer (Web MIDI).
