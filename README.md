@@ -26,7 +26,9 @@ over USB (INSTALL). Code that works in this simulator does not guarantee it will
   GitHub, compiles it and runs it.
 - **Firmware compiler**: the same clang, with ld.lld, for the FM-1's processor, in a second Web Worker.
   It makes a `.fwsc` package of a project for a real FM-1.
-- **Installer**: fm1-base's installer writes the package to an FM-1 over USB MIDI (Chrome or Edge).
+- **Installer**: fm1-base's installer writes the package to an FM-1 over USB MIDI (Chrome or Edge). After an
+  `fm1.h` program, and after three firmwares of the gallery, it can also install m-bootloader, an open boot
+  loader with a recovery menu.
 
 ## The compilers
 
@@ -237,7 +239,9 @@ before it is done:
    and agree. For a firmware of the gallery, you also agree that it is the work of its authors and that
    you keep to its licence; the box links to its repository. The dialog tells you to work
    with [M-Flasher](https://github.com/jvitkauskas/m-flasher) first: make a backup, check the flash chip and
-   the boot loader, and install [m-bootloader](https://github.com/jvitkauskas/m-bootloader).
+   the boot loader, and install [m-bootloader](https://github.com/jvitkauskas/m-bootloader). For an `fm1.h`
+   program and three firmwares of the gallery, a box lets the dialog install m-bootloader itself, after the
+   program (see "m-bootloader" below).
 2. **Connect.** Connect the FM-1 with a USB cable that carries data, and let it run as it is. CONNECT
    asks the browser for MIDI with SysEx messages, finds the FM-1, and tells which firmware it runs. It
    asks only the MIDI ports with a usual name of an FM-1: those of fm1-base's installer ("FM-1", "Felucca"
@@ -251,7 +255,8 @@ before it is done:
    kind of message, and some of its commands erase the flash.
 3. **Install.** INSTALL NOW starts the install. The firmware on the FM-1 checks the package and starts
    the update loader of the package. The loader writes the program, and the FM-1 starts again. The
-   page then asks the FM-1 for its identity and compares it with the package. The panel shows these
+   page then asks the FM-1 for its identity and compares it with the package. With the box of m-bootloader,
+   the FM-1 then installs m-bootloader, and starts again. The panel shows these
    stages, each with a lamp, the progress, the time of the install, the data that the FM-1 asked for,
    the time since its last message, and a light (DATA) that blinks with its messages.
 
@@ -266,9 +271,51 @@ own installer, not changed: [src/install/README.md](src/install/README.md). INST
 firmware of the gallery is open that the firmware compiler cannot build (see "The gallery's firmware on a
 real FM-1").
 
+##### m-bootloader
+
+[m-bootloader](https://github.com/jvitkauskas/m-bootloader) by Julius Vitkauskas is an open boot loader (MIT),
+in place of the boot loader of M-VAVE. It gives a recovery menu (hold PLAY while you switch the FM-1 on), the
+USB download mode for M-Flasher (hold REC), and an update mode over USB MIDI, also when no firmware starts. It
+stays when a package of FM-1 Studio is installed. An update with M-VAVE's own firmware puts the boot loader
+of M-VAVE back.
+
+The box "Also install m-bootloader 2.4" of the READ panel installs it after the program. The page does not
+write m-bootloader itself: the firmware that was installed must take the package of m-bootloader, which has an
+installer and no flash image. The newer update code of felucca-bsp (`ota_stage()` of `chip/ota.c`) takes it.
+The older update code refuses a package with no flash image, before it writes anything. So the box is there
+only for a package with the newer code, at the versions of the gallery:
+
+| Project | Update code | Box |
+| --- | --- | --- |
+| An `fm1.h` program, AMB-1 v1.3.2 | Newer: the fm1-base of the page (felucca-bsp `18eadad`) | Yes |
+| FELUCCA v1.8.2 | Newer: its felucca-bsp (`5942e68`) | Yes |
+| FM-106 1.0 | Newer: its `firmware/src/ota.c` | Yes |
+| AURORA, CS-1, FMINI-1, GR!MM, SLOOP, SKIFF, JIANT, X0X | Older: their `firmware/src/ota.c` | No: use M-Flasher |
+
+With the box:
+
+1. The page installs the program, as without the box.
+2. The page sends the package of m-bootloader to the new program: `fm1-uboot.fwsc` of release 2.4, which has no
+   firmware, only an installer. The program stores the installer, and the FM-1 starts again.
+3. The boot loader that the FM-1 has runs the installer. The installer writes the boot area of the flash (the
+   first 16 KiB), and there only the sectors that are different, each with a check. The screen of the FM-1
+   shows INSTALLING, then INSTALLED, or ALREADY INSTALLED when the FM-1 had this version, then RESTARTING.
+4. The FM-1 starts the program again.
+
+The installer does not talk to the page: the page knows only that the FM-1 took the installer and came back.
+Look at the screen of the FM-1 during the install, or hold PLAY while you switch the FM-1 on afterwards: the
+menu of m-bootloader shows its version. When the program does not take the installer, the panel tells so, and
+nothing else was changed.
+
+**This is the only part of FM-1 Studio that writes the boot area.** An FM-1 with a boot area that is wrong
+does not start; m-bootloader's README tells that JieLi's USB_KEY dongle then still gets the chip into its
+download mode. Make a backup with M-Flasher first. **The box was tested with a stand-in for the FM-1 only,
+not on a real FM-1** (November 2026). M-Flasher is the tool that m-bootloader's README gives for its install.
+
 ##### Back to the firmware of M-VAVE
 
-The INSTALL dialog installs the program of the project only. To put the firmware of M-VAVE back, download
+The INSTALL dialog installs the program of the project, and m-bootloader when you ask for it. To put the
+firmware of M-VAVE back, download
 [FM-1.fwsc](https://yms-file-store.oss-cn-hongkong.aliyuncs.com/software/firmware/FM-1.fwsc) from M-VAVE
 (version 16 in November 2026) and install it with one of the other tools below. The update loader of
 M-VAVE writes all of the flash memory, also the boot loader. We do not know if version 15 knows the newer
@@ -300,7 +347,8 @@ of M-VAVE's.
 
 The packages of FM-1 Studio were tested on one FM-1: the newer chip (B36014), with m-bootloader
 2.4-395e6cc, installed with M-Flasher (November 2026). We did not try a package on the first chip, or
-under the boot loader of V15 or V16. The store of `fm1.h` was tested on that FM-1 with
+under the boot loader of V15 or V16. We did not try the install of m-bootloader from the INSTALL dialog on an
+FM-1: it was tested with a stand-in for the FM-1 (see "m-bootloader"). The store of `fm1.h` was tested on that FM-1 with
 `testprograms/store-test` (November 2026): all its tests pass, and the data stays after the FM-1 is off.
 The screen stays black at power-on until the program draws. The battery level of `fm1.h` (`fm1_battery`)
 was tested on that FM-1 with `testprograms/battery-test` (November 2026), and works. The MIDI output of
@@ -748,7 +796,7 @@ Then open `http://127.0.0.1:8765`. The page needs the internet only for the gall
 src/index.html                 the application
 src/extras/                    files for the firmware of the gallery
 src/fwsc/                      the compiler: clang for WebAssembly and for the FM-1, as WebAssembly, and the platform
-src/install/                   the installer of fm1-base
+src/install/                   the installer of fm1-base, and the package of m-bootloader
 src/error.html                 the page for an address that does not exist
 src/staticwebapp.config.json   configuration of the host
 .github/workflows/             deployment
@@ -822,7 +870,8 @@ of `src/index.html` whose id is the `id`, a slash and a file path, as `prog-1/ma
 - The firmware compiler is for `fm1.h` programs in C, and for the firmwares of the gallery in the table of
   "The gallery's firmware on a real FM-1". The other firmwares of the gallery have their own builds in
   their repositories: DOWNLOAD and INSTALL are off for them, and their hints tell why. INSTALL installs
-  the program of the project only, not other files such as M-VAVE's firmware. The package of an `fm1.h`
+  the program of the project, and m-bootloader when you ask for it, not other files such as M-VAVE's
+  firmware. The package of an `fm1.h`
   program has USB MIDI, in and out, and a USB audio input (a computer records the FM-1), but no USB audio
   output (a computer cannot play through the FM-1) and no Bluetooth.
 - Some firmwares of the gallery are not as their own builds make them: CS-1, GR!MM and JIANT have a change
@@ -834,6 +883,9 @@ of `src/index.html` whose id is the `id`, a slash and a file path, as `prog-1/ma
   need a disassembly: run `firmware/web/reference_device.sh` for those.
 - The installer needs Chrome or Edge on a computer (Web MIDI).
 - The packages and the installer were tested on one FM-1 only (see "Which FM-1").
+- The install of m-bootloader is for `fm1.h` programs, AMB-1, FELUCCA and FM-106 only: the other firmwares of
+  the gallery refuse the package of m-bootloader. It installs release 2.4 of m-bootloader, and was not tried on
+  a real FM-1 (see "m-bootloader").
 
 ## Licence
 
@@ -860,5 +912,5 @@ has code of fm1-base and felucca-bsp and those three files; a package of a firmw
 the code of that firmware and the three files. [src/fwsc/README.md](src/fwsc/README.md) lists the parts,
 their versions and their licences. Not affiliated with M-VAVE or JieLi.
 
-The folder `src/install` has the installer of fm1-base (MPL-2.0):
-[src/install/README.md](src/install/README.md).
+The folder `src/install` has the installer of fm1-base (MPL-2.0), and the package of m-bootloader 2.4 by
+Julius Vitkauskas (MIT): [src/install/README.md](src/install/README.md).

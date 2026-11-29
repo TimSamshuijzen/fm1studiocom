@@ -921,6 +921,7 @@
   .install-check { display: flex; align-items: baseline; gap: 9px; font-weight: 700; cursor: pointer; }
   .install-check input { flex: none; width: 16px; height: 16px; margin: 0; translate: 0 3px; accent-color: var(--stripe-2); cursor: inherit; }
   .install-check:has(input:disabled) { color: var(--vink-dim); cursor: default; }
+  .install-check.option { font-weight: 400; }  /* m-bootloader: a choice, not a box that the install needs */
 
   /* CONNECT: the screens of m-bootloader's MIDI mode, as on the FM-1: 20 x 15 cells of 12 x 16 pixels (a letter of
      about 0.55em, with 0.2em between two letters, and a row of 1em), black as its panel */
@@ -1332,7 +1333,10 @@ void loop(void) { }                         /* again and again: controls and scr
         the program. The code that talks to the FM-1 is the installer of fm1-base
         <a class="ref" href="https://github.com/charlesvestal/fm1-base" target="_blank" rel="noopener" title="fm1-base">[2]</a>.
         For a firmware of the gallery, the dialog also asks you to agree to keep to the licence of that
-        firmware.</p>
+        firmware. For an <code>fm1.h</code> program, and for AMB-1, FELUCCA and FM-106, the dialog can also install
+        m-bootloader
+        <a class="ref" href="https://github.com/jvitkauskas/m-bootloader" target="_blank" rel="noopener" title="m-bootloader">[9]</a>
+        after the program: an open boot loader with a recovery menu, in place of the boot loader of M-VAVE.</p>
       <p class="note"><strong>FM-1 Studio was tested on a real FM-1</strong>, with the newer flash chip (B36014) and
         m-bootloader 2.4-395e6cc. Before you install a package, read
         <a href="https://github.com/TimSamshuijzen/fm1studiocom#on-a-real-fm-1" target="_blank" rel="noopener">"On a real FM-1"</a>
@@ -1391,8 +1395,8 @@ void loop(void) { }                         /* again and again: controls and scr
           of the gallery uses one or more of these for its first load.</li>
         <li>DOWNLOAD and INSTALL are for <code>fm1.h</code> programs in C, and for the firmwares of the gallery
           with "yes" under "Real FM-1". The other firmwares of the gallery have their own builds in their
-          repositories: the two buttons are off for them, and their hints tell why. INSTALL installs the program of the project only: to put the
-          firmware of M-VAVE back, use a tool of M-VAVE or another installer. CS-1 0.3.4 and GR!MM 2.0.2
+          repositories: the two buttons are off for them, and their hints tell why. INSTALL installs the program of the project, and
+          m-bootloader when you ask for it: to put the firmware of M-VAVE back, use a tool of M-VAVE or another installer. CS-1 0.3.4 and GR!MM 2.0.2
           know only the first flash chip of the FM-1: the page changes them when it loads them, so that they
           also take the newer chip, as AURORA does. The package of FM-106 has no Bluetooth: its Bluetooth needs closed
           libraries of JieLi. AMB-1 is built on the fm1-base of the page, which is newer than that of its release. Over USB, a package of an <code>fm1.h</code> program has MIDI, in and out, and
@@ -1415,7 +1419,8 @@ void loop(void) { }                         /* again and again: controls and scr
         <tr><td><a href="https://github.com/TimSamshuijzen/fm1studiocom/blob/main/firmware/web/README.md" target="_blank" rel="noopener">firmware/web/README.md</a></td>
           <td>How that compiler is built, and how to check a package</td></tr>
         <tr><td><a href="https://github.com/TimSamshuijzen/fm1studiocom/blob/main/src/install/README.md" target="_blank" rel="noopener">src/install/README.md</a></td>
-          <td>The installer of fm1-base: how an install goes, and how another page can use it</td></tr>
+          <td>The installer of fm1-base, and the package of m-bootloader: how an install goes, and how another page
+            can use it</td></tr>
       </table>
 
       <h3>Licence</h3>
@@ -1423,8 +1428,8 @@ void loop(void) { }                         /* again and again: controls and scr
         modify it under the terms of the
         <a href="https://github.com/TimSamshuijzen/fm1studiocom/blob/main/LICENSE" target="_blank" rel="noopener">GNU General Public License, version 3</a>
         (GPL-3.0-only). It comes without any warranty.</p>
-      <p>The firmwares of the gallery, the compilers, fm1-base, felucca-bsp and the files of JieLi's SDK
-        are the work of others, under their own licences (see REFERENCES).</p>
+      <p>The firmwares of the gallery, the compilers, fm1-base, felucca-bsp, m-bootloader and the files of
+        JieLi's SDK are the work of others, under their own licences (see REFERENCES).</p>
 
       <h3>References</h3>
       <ol>
@@ -1449,6 +1454,9 @@ void loop(void) { }                         /* again and again: controls and scr
           JieLi. Three files of it go into each package. Apache-2.0.</li>
         <li><a href="https://llvm.org" target="_blank" rel="noopener">LLVM</a>. clang and lld: the base of
           the compiler, with its WebAssembly target.</li>
+        <li><a href="https://github.com/jvitkauskas/m-bootloader" target="_blank" rel="noopener">m-bootloader</a>,
+          Julius Vitkauskas. An open boot loader for the FM-1, with a recovery menu and an update mode over USB
+          MIDI. INSTALL can install its release 2.4. MIT.</li>
       </ol>
     </div>
   </dialog>
@@ -1551,8 +1559,9 @@ Rules for the program:
 - Settings or sequences that must stay when the FM-1 is off go to the store (fm1_store_save, fm1_store_load), with a magic number and a version of your own. Save only when the user asks for it (the SAVE button) or after a pause, never in each loop(), never on every knob step, and never from audio(). Only implement store if the program needs it.
 </script>
 
-  <!-- INSTALL: the dialog that the INSTALL button opens. It installs the program of the project. It is a device of
-       its own, as VIBE (the styles of .install), with a panel for each step of an install:
+  <!-- INSTALL: the dialog that the INSTALL button opens. It installs the program of the project and, when the user
+       asks for it, m-bootloader after it. It is a device of its own, as VIBE (the styles of .install), with a panel
+       for each step of an install:
          READ     the page makes the package of the project, and the user reads what an install does, and agrees
          CONNECT  the page finds the FM-1 on USB MIDI, and tells what it runs
          INSTALL  the page writes the package, and shows the stages, the progress and the messages of the FM-1
@@ -1590,13 +1599,18 @@ Rules for the program:
             <a href="https://jvitkauskas.github.io/m-apps/flasher/" target="_blank" rel="noopener">M-Flasher</a>
             first.</strong> It makes a backup of the flash, shows the flash chip and the boot loader, and installs
             <a href="https://github.com/jvitkauskas/m-bootloader" target="_blank" rel="noopener">m-bootloader</a>:
-            a recovery menu, and a way back to the USB download mode when a firmware does not start.</li>
+            a recovery menu, and a way to the USB download mode when no firmware starts.</li>
           <li><strong>Know your way back:</strong> M-VAVE's own firmware, <code>FM-1.fwsc</code>, and a tool that
             installs it.
             <a href="https://github.com/TimSamshuijzen/fm1studiocom#if-it-goes-wrong" target="_blank" rel="noopener">"If it goes wrong"</a>
             in the README tells what to do.</li>
         </ul>
         <div class="install-checks">
+          <!-- Only for a package whose firmware takes the package of m-bootloader, when that package loaded
+               (showBoot()). The page script fills in the version. -->
+          <label class="install-check option" id="install-boot-row" hidden><input type="checkbox" id="install-boot">
+            <span>Also install <strong>m-bootloader <span id="install-boot-version"></span></strong>. It writes the boot
+              area of the flash: make a backup first.</span></label>
           <!-- For a firmware of the gallery only: the page script fills in its name, licence and repository. -->
           <label class="install-check" id="install-licence-row" hidden><input type="checkbox" id="install-licence">
             <span id="install-licence-text"></span></label>
@@ -1681,6 +1695,7 @@ PLAY: BACK</pre>
           <li data-stage="write">The update loader writes the program</li>
           <li data-stage="reboot">The FM-1 starts the new program <small>up to 40 s</small></li>
           <li data-stage="identity">The page checks the identity of the FM-1</li>
+          <li data-stage="boot" id="install-stage-boot" hidden>The FM-1 installs m-bootloader <small>up to 40 s</small></li>
         </ol>
         <div class="install-meter">
           <div class="meter" id="install-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
@@ -11682,6 +11697,10 @@ const X0X_UNITS = ['dsp/drum909.c', 'dsp/drum808.c', 'dsp/bass303.c', 'dsp/break
 //          '/' at its end is a folder with all that is in it. `to` is the folder in the project.
 // patches: changes in the loaded files. `find` is text that is in the file `path` one time, `replace`
 //          is the text that comes in its place.
+// takesInstaller: the update code of the firmware (ota_stage() of its ota.c) is the newer one of felucca-bsp, as in
+//          the fm1-base of the page: it takes a package with an installer and no flash image, as that of
+//          m-bootloader. The INSTALL dialog then has the box of m-bootloader (takesBoot()). The older update code
+//          of the other firmwares refuses such a package.
 
 // The flash chip change of the gallery's CS-1 and GR!MM. CS-1 0.3.4 and GR!MM 2.0.2, both on Dinghy (the
 // platform of AURORA), write their flash only when the chip is the Puya P25Q80 (0x856014) of the first FM-1
@@ -11755,6 +11774,7 @@ const GITHUB_PROJECTS = [
   },
   {
     id: 'fm-106', label: 'FM-106', version: '1.0', about: 'a Juno-106', license: 'GPL-3.0-only', seconds: 6,
+    takesInstaller: true,  // its firmware/src/ota.c
     sources: [{ repo: 'PatttF/fm-106', ref: '1.0', paths: ['firmware/', 'emu/', 'LICENSE', 'LICENSING.md', 'README.md'] }],
     manifest: {
       sources: ['emu/fm106_web.c'],
@@ -11902,6 +11922,7 @@ const GITHUB_PROJECTS = [
   },
   {
     id: 'felucca', label: 'FELUCCA', version: 'v1.8.2', about: 'a multi-engine synthesizer', license: 'GPL-3.0-only', seconds: 38,
+    takesInstaller: true,  // the chip/ota.c of its felucca-bsp (firmware/bsp)
     sources: [
       {
         repo: 'hugelton/Felucca', ref: 'v1.8.2',
@@ -13027,11 +13048,25 @@ async function downloadFirmware() {
 //      that is in the package.
 //   2. The loader reads the package and writes the program area of the flash memory.
 //   3. The FM-1 starts again, and tells the identity of the package.
-// The package is the one of the project: this dialog does not install other files.
+// The package is the one of the project: this dialog does not install other firmware.
 // In each step the FM-1 asks for parts of the package, and the computer answers. The code for this
 // is the installer of fm1-base, the platform of the package: the files of the folder install/, not
 // changed (install/README.md). The page gives it the package and Web MIDI, and shows its steps in
 // the INSTALL dialog.
+//
+// m-bootloader (github.com/jvitkauskas/m-bootloader, MIT), a boot loader in place of M-VAVE's, is an option after the
+// install of the program. Its release has a package with no firmware, only an installer (the identity FM-1_099). The
+// firmware that runs on the FM-1 stores that installer and starts again; the boot loader that the FM-1 has runs it;
+// it writes the boot area of the flash (the first 16 KiB), and that only, and the FM-1 starts the firmware again. The
+// installer never talks to the page: it tells its result on the screen of the FM-1. The newer update code of
+// felucca-bsp (chip/ota.c) takes such a package; the older one refuses a package with no flash image. So the option
+// is there for a project whose package has the newer code (takesBoot()): an fm1.h program and an app of fm1-base,
+// and FELUCCA and FM-106 of the gallery. installBoot() of install/fm1ota.js does the step.
+const BOOT_PACKAGE = {
+  version: '2.4',
+  file: 'install/m-bootloader/fm1-uboot-2.4.fwsc',
+  sha256: '28fb1336dbff22882f545169d57afbb5a732eeb6268331aaa444f1c657b286d3',  // fm1-uboot.fwsc in SHA256SUMS of the release
+};
 
 const install = $('install');
 // The package is { name, product, image }: the file name, the identity (the FM-1 tells it after the
@@ -13039,6 +13074,7 @@ const install = $('install');
 const installer = {
   code: null,        // what install/fm1ota.js and install/fm1pkg.js export
   package: null,     // the package of the project, or null when there is none (yet)
+  boot: null,        // the package of m-bootloader as the FM-1 reads it (Uint8Array), when it loaded
   access: null,      // Web MIDI with SysEx
   tried: new Set(),  // the MIDI ports that the user let the page ask with TRY
   device: null,      // the FM-1 that CONNECT found: { id, name }
@@ -13063,6 +13099,13 @@ const INSTALL_ERRORS = {
   noreturn: 'The package was written, but the FM-1 did not come back. Switch the FM-1 off and on.',
   mismatch: 'The package was written, but the FM-1 tells another identity:',
   badreq: 'The FM-1 asked for data that is not in the package. The install stopped.',
+};
+// The step of m-bootloader, after the program is installed: the text goes after "The FM-1 runs NAME."
+const BOOT_ERRORS = {
+  bootrefused: 'But it did not take the installer of m-bootloader: m-bootloader is not installed, and nothing else was changed.',
+  lost: 'But the USB connection was lost before it had the installer of m-bootloader: m-bootloader is not installed.',
+  noreturn: 'But the page did not find it again for the install of m-bootloader, or after it. Switch the FM-1 off ' +
+    'and on. To see if m-bootloader is installed, hold PLAY while you switch it on: the menu of m-bootloader shows then.',
 };
 const installError = (code) => Object.assign(new Error(code), { code });
 const isLoader = (id) => /^ota-/i.test(id.model);  // the FM-1 is in update mode: its update loader answers
@@ -13097,7 +13140,8 @@ function showInstall() {
   go.lastChild.textContent = installer.writing ? 'INSTALLING' : 'INSTALL NOW';
   go.hidden = installer.result === 'done';
   $('install-done').hidden = !go.hidden;
-  $('install-agree').disabled = $('install-licence').disabled = installer.writing;
+  $('install-agree').disabled = $('install-licence').disabled = $('install-boot').disabled = installer.writing;
+  $('install-stage-boot').hidden = !$('install-boot').checked;  // the stage of m-bootloader, when the user asks for it
 }
 
 // The version of M-VAVE's own firmware from its identity ("FM-1_0" and two digits), or null for
@@ -13115,7 +13159,38 @@ function showInstallLicence() {
 }
 
 // CONNECT can be used when the package is made and the user ticked the boxes.
-$('install-agree').onchange = $('install-licence').onchange = showInstall;
+$('install-agree').onchange = $('install-licence').onchange = $('install-boot').onchange = showInstall;
+
+// The firmware in the package of the project takes the package of m-bootloader: the firmware of fm1-base (an fm1.h
+// program, or an app of fm1-base: "device" of fm1project.json, AMB-1), and a firmware of the gallery with
+// `takesInstaller`.
+function takesBoot() {
+  let device = null;
+  try {
+    device = JSON.parse(project.files.get(MANIFEST))?.device ?? null;
+  } catch {
+    // There is no fm1project.json: an fm1.h program. (One that is not correct gives no package.)
+  }
+  return device === null || device.build === 'fm1-base' || galleryEntry()?.takesInstaller === true;
+}
+
+// Shows the box of m-bootloader, for a package whose firmware takes it. The package of m-bootloader is loaded one
+// time, and must be the file of the release.
+$('install-boot-version').textContent = BOOT_PACKAGE.version;
+async function showBoot(code) {
+  try {
+    if (!installer.boot && takesBoot()) {
+      const response = await fetch(new URL(BOOT_PACKAGE.file, location.href));
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const fwsc = new Uint8Array(await response.arrayBuffer());
+      if (await code.sha256hex(fwsc) !== BOOT_PACKAGE.sha256) throw new Error('it is not the file of the release');
+      installer.boot = code.logicalImage(fwsc);
+    }
+  } catch (error) {
+    log(`The package of m-bootloader did not load (${error.message}): the INSTALL dialog has no box for it.\n`);
+  }
+  $('install-boot-row').hidden = !(installer.boot && takesBoot());
+}
 
 // The modules of fm1-base's installer, loaded one time.
 async function installCode() {
@@ -13135,7 +13210,8 @@ $('install-open').onclick = async () => {
     return;
   }
   installer.package = null;
-  $('install-agree').checked = false;
+  $('install-agree').checked = $('install-boot').checked = false;
+  $('install-boot-row').hidden = true;
   showInstallLicence();
   installSay('install-package', `Making the package of ${project.name || 'project'}…`);
   forgetFm1('The FM-1 is not connected to the page.');
@@ -13144,6 +13220,7 @@ $('install-open').onclick = async () => {
   install.showModal();
   try {
     const code = await installCode();
+    showBoot(code);  // not awaited: the box shows when the package of m-bootloader is there
     const made = await makeFirmware();
     if (!made) {
       installSay('install-package', 'The package was not made. Close this dialog: the LOG panel tells why.', 'bad');
@@ -13516,6 +13593,8 @@ function resetInstallPanel() {
 // INSTALL NOW writes the package to the FM-1.
 $('install-go').onclick = async () => {
   const { image, product, name } = installer.package;
+  const runs = `The FM-1 runs ${name.replace(/\.fwsc$/, '')} (${product}).`;
+  const withBoot = $('install-boot').checked;  // m-bootloader too, after the program
   installer.writing = true;
   $('install-close').disabled = true;
   showInstall();
@@ -13562,7 +13641,8 @@ $('install-go').onclick = async () => {
     } else if (kind === 'reboot') {
       showStage('reboot');
       show('The FM-1 starts again…', 0.99);
-    }
+    } else if (kind === 'bootstart') show('The FM-1 takes the installer of m-bootloader…');
+    else if (kind === 'bootwrite') show('The installer of m-bootloader writes the boot area. The FM-1 starts again by itself…');
   };
   log(`install of ${name} on ${installer.device.id.text}\n`);
   try {
@@ -13579,6 +13659,13 @@ $('install-go').onclick = async () => {
       if (!await updater.resume(image, step, product)) throw installError('stopped');
     } else {
       await updater.install(image, product, step);
+    }
+    if (withBoot) {
+      showStage('boot');
+      // The MIDI port of the new program can have the name of the program. The installer asks a port with such a
+      // name only after it answered as a firmware on fm1-base: findAny() does that.
+      (await updater.findAny((id) => id.text === product))?.link.close();
+      await updater.installBoot(installer.boot, product, step);
     }
     installDone();
   } catch (error) {
@@ -13597,9 +13684,13 @@ $('install-go').onclick = async () => {
 
   function installDone() {
     showMeter(1, true);
-    installSay('install-state', `Done. The FM-1 runs ${name.replace(/\.fwsc$/, '')} (${product}).`, 'good');
+    // The installer of m-bootloader does not tell the page its result.
+    const boot = !withBoot ? '' : `\nIt took the installer of m-bootloader ${BOOT_PACKAGE.version}, which told its result ` +
+      'on the screen of the FM-1 only: INSTALLED, or ALREADY INSTALLED. To check, hold PLAY while you switch the FM-1 on.';
+    installSay('install-state', `Done. ${runs}${boot}`, 'good');
     setStatus(`Installed ${name} on the FM-1`);
     log(`install: done, the FM-1 runs ${product}\n`);
+    if (withBoot) log(`install: the FM-1 took the installer of m-bootloader ${BOOT_PACKAGE.version}\n`);
     installer.result = 'done';
     forgetFm1(`${product}\nThe FM-1 runs the new program now.`);  // another install needs CONNECT
     showStage('end');
@@ -13611,7 +13702,9 @@ $('install-go').onclick = async () => {
     // 'stopped' and 'lost': the FM-1 gave no answer, or its MIDI port went away. For these, the
     // text tells if the FM-1 is in update mode now.
     const cut = { stopped: 'The FM-1 stopped before the end. ', lost: 'The USB connection was lost. ' }[error.code];
-    const text = error.code === 'mismatch' ? `${INSTALL_ERRORS.mismatch} ${error.detail}`
+    const text = installStage === 'boot'  // the program is installed: the step of m-bootloader stopped
+      ? `${runs} ${BOOT_ERRORS[error.code] ?? `But the install of m-bootloader stopped: ${error.message}`}`
+      : error.code === 'mismatch' ? `${INSTALL_ERRORS.mismatch} ${error.detail}`
       : cut === undefined ? INSTALL_ERRORS[error.code] ?? `Error: ${error.message}`
       : cut + (updateMode ? 'The FM-1 stays in update mode until an install is done: disconnect the USB cable and connect it again, then click CONNECT.'
         : 'Nothing was written. Click CONNECT to try again.');
