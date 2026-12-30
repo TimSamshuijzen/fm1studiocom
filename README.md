@@ -87,11 +87,12 @@ makes a new project with the name "no name": that `main.c`, and the `fm1project.
 project. C code with `#include "fm1.h"` that is pasted on the page with `Ctrl`+`V`, outside the editor
 and the text fields, does the same. Of a pasted answer of an AI chat, the page takes the longest code
 block.
-PROG-1, the first card of the gallery, loads a demo project in place of the project: a progressive rock
-band in an FM-1, by Hans Dam. SPACE-1, the second card, loads an original piece in the spirit
+PIANO, the first card of the gallery, loads a demo project in place of the project: a grand piano,
+modelled without samples. SEQ plays Bach's Prelude in C. PROG-1, the second card, loads a progressive rock
+band in an FM-1, by Hans Dam. SPACE-1, the third card, loads an original piece in the spirit
 of space sounds and synth bass, with laser shots, a flying saucer and sonar pings on the buttons. 
-GAME-1, the third card, loads a game: NEON REEF, a vertical shooter. Fly with the computer keys `A`, `W`, `S` and `D`, and fire with `J`.
-GAME-2, the fourth card, loads SWOOPERS, an arcade shooter with a swarm of aliens that dive at you. Move
+GAME-1, the fourth card, loads a game: NEON REEF, a vertical shooter. Fly with the computer keys `A`, `W`, `S` and `D`, and fire with `J`.
+GAME-2, the fifth card, loads SWOOPERS, an arcade shooter with a swarm of aliens that dive at you. Move
 with the computer keys `A` and `D`, and fire with `J`.
 The page keeps nothing between visits: download a project before you close the page. The simulator keeps the
 store of the programs (`fm1_store_save`) while the page is open, also for the next program, as an FM-1
@@ -639,7 +640,7 @@ which firmware has which options, and "The gallery's firmware on a real FM-1" te
 
 ## Firmware gallery
 
-The first four cards, PROG-1, SPACE-1, GAME-1 and GAME-2, load the demo projects of the page (see "Use"). Each
+The first five cards, PIANO, PROG-1, SPACE-1, GAME-1 and GAME-2, load the demo projects of the page (see "Use"). Each
 other card loads one firmware from its own repository on GitHub, at a fixed tag or commit, and compiles it in the
 page.
 
@@ -689,6 +690,7 @@ The application is one file, `src/index.html`, the compiler in `src/fwsc`, and t
 | `fm1_runtime.c` | The simulator side of the API, linked into each program |
 | `web-libc/libc.c`, `web-libc/string.h` and seven more headers | web-libc: the C library of a firmware of the gallery in the simulator, linked into each such program |
 | `fm1project.json`, `main.c` | The demo project |
+| `piano/fm1project.json`, `piano/main.c` | The demo project of the PIANO card (`vibe-examples/piano`) |
 | `prog-1/fm1project.json`, `prog-1/main.c` | The demo project of the PROG-1 card, by Hans Dam |
 | `space-1/fm1project.json`, `space-1/main.c` | The demo project of the SPACE-1 card |
 | `game-1/fm1project.json`, `game-1/main.c` | The demo project of the GAME-1 card: NEON REEF (`examples/neonreef`) |
@@ -804,7 +806,7 @@ firmware/                      fm1.h on a real FM-1: the adapter, and the build 
 firmware/web/                  the scripts that make src/fwsc
 examples/                      example projects, each with its zip file: PROG-1, NEON REEF, GLOAMING, GWAVE (not deployed)
 testprograms/                  programs that test a part of fm1.h, also on a real FM-1: the LEDs, the store, the battery, MIDI, USB audio (not deployed)
-vibe-examples/                 programs for the example ideas of VIBE: DRUM (drumsolo-1 to 4), STRING (synth), GAME (game: SWOOPERS, the GAME-2 card); and a demoscene intro (piece) and a funk clavinet (clavinet)
+vibe-examples/                 programs for the example ideas of VIBE: DRUM (drumsolo-1 to 4), STRING (synth), GAME (game: SWOOPERS, the GAME-2 card); and a grand piano (piano: the PIANO card), a demoscene intro (piece) and a funk clavinet (clavinet)
 video/                         the promotional video: storyboard, timeline, and the scripts that render it (not deployed)
 img/                           the screenshot at the top of this README (not deployed)
 ```
@@ -901,6 +903,10 @@ The firmwares of the gallery are the work of their authors, under GPL-3.0-only, 
 other licences: see the `LICENSE`, `LICENSING.md` and `LICENSES/` files that load with each project. The
 page takes their code from their repositories when you press LOAD. The files in `src/extras` are made
 from that code, and their licences apply to them.
+
+The strength, the decay and the beating of the string partials of the PIANO card (`piano/main.c` in
+`src/index.html`, and `vibe-examples/piano`) were measured on recordings of the Salamander Grand Piano by
+Alexander Holm (CC BY 3.0). The program has no samples.
 
 The progressive rock band of the PROG-1 card (`prog-1/main.c` in `src/index.html`, and
 `examples/prog-1`) is by Hans Dam.
